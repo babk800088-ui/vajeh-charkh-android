@@ -1,6 +1,7 @@
 plugins {
     id 'com.android.application'
 }
+def signingFile = System.getenv('VAJEH_KEYSTORE_FILE')
 android {
     namespace 'ir.vajehcharkh.app'
     compileSdk 35
@@ -11,9 +12,22 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+    signingConfigs {
+        release {
+            if (signingFile != null && !signingFile.isEmpty()) {
+                storeFile file(signingFile)
+                storePassword System.getenv('VAJEH_STORE_PASSWORD')
+                keyAlias System.getenv('VAJEH_KEY_ALIAS')
+                keyPassword System.getenv('VAJEH_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
+            if (signingFile != null && !signingFile.isEmpty()) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
