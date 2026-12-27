@@ -47,7 +47,12 @@ public class MainActivity extends Activity {
     };
 
     @Override public void onCreate(Bundle b){super.onCreate(b);
-        level=getPreferences(0).getInt("level",0); coins=getPreferences(0).getInt("coins",25);\n        try { showGame(); } catch (Throwable e) {\n            android.util.Log.e("VajehCharkh", "Startup failed", e);\n            TextView error=text("بازی نتوانست صفحه اصلی را باز کند. برنامه را ببند و دوباره اجرا کن.",16,Color.BLACK,true);\n            error.setBackgroundColor(Color.WHITE); setContentView(error);\n        }
+        level=getPreferences(0).getInt("level",0); coins=getPreferences(0).getInt("coins",25);
+        try { showGame(); } catch (Throwable e) {
+            android.util.Log.e("VajehCharkh", "Startup failed", e);
+            TextView error=text("بازی نتوانست صفحه اصلی را باز کند. برنامه را ببند و دوباره اجرا کن.",16,Color.BLACK,true);
+            error.setBackgroundColor(Color.WHITE); setContentView(error);
+        }
     }
     private GradientDrawable shape(int color,int radius){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d;
