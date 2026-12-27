@@ -59,30 +59,30 @@ public class MainActivity extends Activity {
     }
     private TextView text(String s,int size,int color,boolean bold){
         TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
-        t.setGravity(Gravity.CENTER); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        t.setGravity(Gravity.CENTER); t.setIncludeFontPadding(true); t.setLineSpacing(3,1.0f); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         t.setPadding(8,8,8,8); return t;
     }
     private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
     private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER);return l;}
     private Button button(String s,int bg,int fg){
         Button b=new Button(this);b.setText(s);b.setTextColor(fg);b.setTextSize(17);b.setAllCaps(false);
-        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setBackground(shape(bg,22));return b;
+        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(true);b.setPadding(4,2,4,2);b.setMinHeight(0);b.setMinimumHeight(0);b.setBackground(shape(bg,22));return b;
     }
     private void showGame(){
         ScrollView scroll=new ScrollView(this); scroll.setBackgroundColor(pale);
-        root=column(); root.setPadding(18,18,18,28); scroll.addView(root); setContentView(scroll);
+        root=column(); root.setPadding(18,30,18,28); scroll.addView(root); setContentView(scroll);
         LinearLayout top=row(); top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title=text("واژه‌چرخ",27,navy,true); title.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        top.addView(title,new LinearLayout.LayoutParams(0,64,1));
+        top.addView(title,new LinearLayout.LayoutParams(0,72,1));
         coinText=text("◆ "+coins+" سکه",16,purple,true); top.addView(coinText);
-        root.addView(top,new LinearLayout.LayoutParams(-1,64));
-        root.addView(text("حروف را انتخاب کن و واژه را پیدا کن",14,Color.DKGRAY,false),new LinearLayout.LayoutParams(-1,42));
+        root.addView(top,new LinearLayout.LayoutParams(-1,72));
+        root.addView(text("حروف را انتخاب کن و واژه را پیدا کن",14,Color.DKGRAY,false),new LinearLayout.LayoutParams(-1,52));
         LinearLayout card=column();card.setPadding(14,18,14,18);card.setBackground(shape(Color.WHITE,28));
         levelText=text("مرحله "+(level+1),19,purple,true);card.addView(levelText,new LinearLayout.LayoutParams(-1,42));
         progressText=text("پیشرفت: "+level+" از "+puzzles.length,13,Color.GRAY,false);card.addView(progressText,new LinearLayout.LayoutParams(-1,30));
-        clueText=text("",20,navy,true);clueText.setPadding(10,18,10,18);card.addView(clueText,new LinearLayout.LayoutParams(-1,85));
+        clueText=text("",20,navy,true);clueText.setPadding(10,18,10,18);card.addView(clueText,new LinearLayout.LayoutParams(-1,108));
         card.addView(text("خانه‌های پاسخ",13,Color.GRAY,false),new LinearLayout.LayoutParams(-1,28));
-        answerRow=row();answerRow.setPadding(2,8,2,12);card.addView(answerRow,new LinearLayout.LayoutParams(-1,62));
+        answerRow=row();answerRow.setPadding(2,8,2,12);card.addView(answerRow,new LinearLayout.LayoutParams(-1,76));
         lettersGrid=column();lettersGrid.setPadding(4,8,4,8);card.addView(lettersGrid,new LinearLayout.LayoutParams(-1,-2));
         root.addView(card,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout actions=row();actions.setPadding(0,16,0,0);
@@ -115,11 +115,11 @@ public class MainActivity extends Activity {
     private void renderLetters(){
         lettersGrid.removeAllViews();LinearLayout line=null;
         for(int i=0;i<letters.size();i++){
-            final int index=i;if(i%4==0){line=row();lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,62));}
+            final int index=i;if(i%4==0){line=row();lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,78));}
             Button b=button(letters.get(i),selected.contains(i)?Color.LTGRAY:Color.rgb(235,231,250),navy);
             b.setEnabled(!selected.contains(i));
             b.setOnClickListener(v->{if(selected.size()<target().length()){selected.add(index);renderAnswer();renderLetters();checkAnswer();}});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,54,1);lp.setMargins(4,3,4,3);line.addView(b,lp);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,68,1);lp.setMargins(4,3,4,3);line.addView(b,lp);
         }
     }
     private void checkAnswer(){
