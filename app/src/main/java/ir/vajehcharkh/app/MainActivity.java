@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);
         scroll.setFillViewport(true);
         GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(35,28,83),Color.rgb(91,64,160),Color.rgb(238,232,255)}); scroll.setBackground(backdrop);
-        root=column(); root.setPadding(18,14,18,14); root.setGravity(Gravity.CENTER_HORIZONTAL); root.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
+        root=column(); root.setPadding(12,14,12,14); root.setGravity(Gravity.CENTER_HORIZONTAL); root.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
         scroll.addView(root,new ScrollView.LayoutParams(-1,-1)); setContentView(scroll);
 
         LinearLayout top=row(); top.setGravity(Gravity.CENTER_VERTICAL);
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
         root.addView(text("بچرخون، پیدا کن، برنده شو!",17,Color.WHITE,true),new LinearLayout.LayoutParams(-1,46));
 
         View upperSpace=new View(this); root.addView(upperSpace,new LinearLayout.LayoutParams(1,0,1));
-        LinearLayout card=column(); card.setPadding(18,20,18,20); GradientDrawable cardBg=shape(Color.WHITE,32); cardBg.setStroke(2,Color.rgb(225,216,255)); card.setBackground(cardBg); card.setElevation(14);
+        LinearLayout card=column(); card.setPadding(12,20,12,20); GradientDrawable cardBg=shape(Color.WHITE,32); cardBg.setStroke(2,Color.rgb(225,216,255)); card.setBackground(cardBg); card.setElevation(14);
         levelText=text("✦  مرحله  "+(level+1)+"  ✦",22,purple,true); card.addView(levelText,new LinearLayout.LayoutParams(-1,48));
         progressText=text("پیشرفت  "+Math.min(level,puzzles.length)+" از "+puzzles.length,14,Color.GRAY,false); card.addView(progressText,new LinearLayout.LayoutParams(-1,34));
         clueText=text("",23,navy,true); clueText.setPadding(14,22,14,22); GradientDrawable clueBg=shape(Color.rgb(246,242,255),24); clueBg.setStroke(2,Color.rgb(231,222,255)); clueText.setBackground(clueBg);
@@ -117,9 +117,11 @@ public class MainActivity extends Activity {
     private void renderAnswer(){
         answerRow.removeAllViews();int count=target().length();
         for(int i=0;i<count;i++){
-            TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",22,navy,true);
-            GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),16); slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239)); slot.setBackground(slotBg); slot.setElevation(2);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,62,1);lp.setMargins(3,0,3,0);answerRow.addView(slot,lp);
+            int fontSize=count>=8?18:(count>=7?20:22);
+            TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",fontSize,navy,true);
+            slot.setIncludeFontPadding(false); slot.setSingleLine(true); slot.setMinWidth(0); slot.setPadding(0,0,0,0);
+            GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),12); slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239)); slot.setBackground(slotBg); slot.setElevation(2);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,60,1);lp.setMargins(2,0,2,0);answerRow.addView(slot,lp);
         }
     }
     private void renderLetters(){
@@ -128,9 +130,9 @@ public class MainActivity extends Activity {
             final int index=i;
             if(i%3==0){line=row();lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,82));}
             Button b=button(letters.get(i),selected.contains(i)?Color.rgb(213,205,232):Color.WHITE,navy);
-            b.setTextSize(27); b.setEnabled(!selected.contains(i)); b.setElevation(5);
+            b.setTextSize(25); b.setMinWidth(0); b.setMinimumWidth(0); b.setPadding(0,0,0,0); b.setEnabled(!selected.contains(i)); b.setElevation(4);
             b.setOnClickListener(v->{if(selected.size()<target().length()){selected.add(index);renderAnswer();renderLetters();checkAnswer();}});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,72,1); lp.setMargins(6,4,6,4); line.addView(b,lp);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,68,1); lp.setMargins(4,4,4,4); line.addView(b,lp);
         }
     }
     private void checkAnswer(){
