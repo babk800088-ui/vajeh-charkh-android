@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     };
 
     @Override public void onCreate(Bundle b){super.onCreate(b);
-        level=getPreferences(0).getInt("level",0); coins=getPreferences(0).getInt("coins",25); showGame();
+        level=getPreferences(0).getInt("level",0); coins=getPreferences(0).getInt("coins",25);\n        try { showGame(); } catch (Throwable e) {\n            android.util.Log.e("VajehCharkh", "Startup failed", e);\n            TextView error=text("بازی نتوانست صفحه اصلی را باز کند. برنامه را ببند و دوباره اجرا کن.",16,Color.BLACK,true);\n            error.setBackgroundColor(Color.WHITE); setContentView(error);\n        }
     }
     private GradientDrawable shape(int color,int radius){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d;
@@ -94,13 +94,13 @@ public class MainActivity extends Activity {
     private void loadPuzzle(){
         selected.clear();letters.clear();Puzzle p=puzzles[level%puzzles.length];clueText.setText(p.clue);
         levelText.setText("مرحله "+(level+1));progressText.setText("پیشرفت: "+Math.min(level,puzzles.length)+" از "+puzzles.length);
-        for(int cp:p.word.codePoints().toArray())letters.add(new String(Character.toChars(cp)));
+        for(int i=0;i<p.word.length();i++)letters.add(String.valueOf(p.word.charAt(i)));
         String[] extras={"ا","ر","ن","س","م","ت","ل","ب"};Random random=new Random(level*7919L+17);
         for(int i=0;i<2;i++)letters.add(extras[random.nextInt(extras.length)]);
         Collections.shuffle(letters,random);renderAnswer();renderLetters();
     }
     private void renderAnswer(){
-        answerRow.removeAllViews();int count=target().codePointCount(0,target().length());
+        answerRow.removeAllViews();int count=target().length();
         for(int i=0;i<count;i++){
             TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",22,navy,true);
             slot.setBackground(shape(i<selected.size()?Color.rgb(235,231,250):pale,13));
@@ -113,12 +113,12 @@ public class MainActivity extends Activity {
             final int index=i;if(i%4==0){line=row();lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,62));}
             Button b=button(letters.get(i),selected.contains(i)?Color.LTGRAY:Color.rgb(235,231,250),navy);
             b.setEnabled(!selected.contains(i));
-            b.setOnClickListener(v->{if(selected.size()<target().codePointCount(0,target().length())){selected.add(index);renderAnswer();renderLetters();checkAnswer();}});
+            b.setOnClickListener(v->{if(selected.size()<target().length()){selected.add(index);renderAnswer();renderLetters();checkAnswer();}});
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,54,1);lp.setMargins(4,3,4,3);line.addView(b,lp);
         }
     }
     private void checkAnswer(){
-        if(selected.size()!=target().codePointCount(0,target().length()))return;
+        if(selected.size()!=target().length())return;
         StringBuilder s=new StringBuilder();for(int i:selected)s.append(letters.get(i));
         if(s.toString().equals(target())){
             coins+=3;getPreferences(0).edit().putInt("coins",coins).apply();
@@ -132,8 +132,8 @@ public class MainActivity extends Activity {
     }
     private void useHint(){
         if(coins<5){Toast.makeText(this,"برای راهنمایی حداقل ۵ سکه لازم داری",Toast.LENGTH_SHORT).show();return;}
-        int n=target().codePointCount(0,target().length());if(selected.size()>=n)return;
-        int[] cps=target().codePoints().toArray();String needed=new String(Character.toChars(cps[selected.size()]));
+        int n=target().length();if(selected.size()>=n)return;
+        String needed=String.valueOf(target().charAt(selected.size()));
         for(int i=0;i<letters.size();i++)if(!selected.contains(i)&&letters.get(i).equals(needed)){
             selected.add(i);coins-=5;getPreferences(0).edit().putInt("coins",coins).apply();
             coinText.setText("◆ "+coins+" سکه");renderAnswer();renderLetters();checkAnswer();return;
