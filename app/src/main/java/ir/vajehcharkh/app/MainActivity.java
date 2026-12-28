@@ -90,10 +90,19 @@ public class MainActivity extends Activity {
         card.addView(clueText,new LinearLayout.LayoutParams(-1,126));
         LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,42); alp.topMargin=12;
         card.addView(text("پاسخ را با انتخاب حروف کامل کن",15,Color.rgb(105,96,132),true),alp);
-        answerRow=row(); answerRow.setPadding(0,8,0,12); card.addView(answerRow,new LinearLayout.LayoutParams(-1,78));
+        answerRow=row();
+        answerRow.setGravity(Gravity.CENTER);
+        answerRow.setPadding(6,10,6,10);
+        answerRow.setClipChildren(false);
+        answerRow.setClipToPadding(false);
+        card.addView(answerRow,new LinearLayout.LayoutParams(-1,-2));
         LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,42); llp.topMargin=4;
         card.addView(text("حروف درهم‌ریخته",15,Color.rgb(105,96,132),true),llp);
-        lettersGrid=column(); lettersGrid.setPadding(0,4,0,0); card.addView(lettersGrid,new LinearLayout.LayoutParams(-1,-2));
+        lettersGrid=column();
+        lettersGrid.setPadding(0,8,0,4);
+        lettersGrid.setClipChildren(false);
+        lettersGrid.setClipToPadding(false);
+        card.addView(lettersGrid,new LinearLayout.LayoutParams(-1,-2));
         root.addView(card,new LinearLayout.LayoutParams(-1,-2));
         View lowerSpace=new View(this); root.addView(lowerSpace,new LinearLayout.LayoutParams(1,0,1));
 
@@ -121,14 +130,15 @@ public class MainActivity extends Activity {
             int fontSize=count>=8?19:(count>=7?21:24);
             TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",fontSize,navy,true);
             slot.setIncludeFontPadding(true);
+            slot.setMaxLines(1);
             slot.setSingleLine(true);
             slot.setGravity(Gravity.CENTER);
             slot.setPadding(2,2,2,2);
             GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),12);
             slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239));
             slot.setBackground(slotBg);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,66,1);
-            lp.setMargins(4,0,4,0);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,72,1);
+            lp.setMargins(5,2,5,2);
             answerRow.addView(slot,lp);
         }
     }
@@ -140,10 +150,12 @@ public class MainActivity extends Activity {
             final int index=i;
             if(inRow==0){
                 line=row();
-                lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,88));
+                line.setClipChildren(false);
+                line.setClipToPadding(false);
+                lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,94));
             }
             Button b=button(letters.get(i),selected.contains(i)?Color.rgb(213,205,232):Color.WHITE,navy);
-            b.setTextSize(27);
+            b.setTextSize(29);
             b.setIncludeFontPadding(true);
             b.setMinWidth(0);
             b.setMinimumWidth(0);
@@ -158,8 +170,8 @@ public class MainActivity extends Activity {
                     checkAnswer();
                 }
             });
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,76,1);
-            lp.setMargins(5,5,5,5);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,80,1);
+            lp.setMargins(6,5,6,5);
             line.addView(b,lp);
             inRow++;
             if(inRow==3) inRow=0;
@@ -168,8 +180,8 @@ public class MainActivity extends Activity {
         if(line!=null && inRow>0){
             while(inRow<3){
                 View empty=new View(this);
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,76,1);
-                lp.setMargins(5,5,5,5);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,80,1);
+                lp.setMargins(6,5,6,5);
                 line.addView(empty,lp);
                 inRow++;
             }
