@@ -115,24 +115,64 @@ public class MainActivity extends Activity {
         Collections.shuffle(letters,random);renderAnswer();renderLetters();
     }
     private void renderAnswer(){
-        answerRow.removeAllViews();int count=target().length();
+        answerRow.removeAllViews();
+        int count=target().length();
         for(int i=0;i<count;i++){
-            int fontSize=count>=8?18:(count>=7?20:22);
+            int fontSize=count>=8?19:(count>=7?21:24);
             TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",fontSize,navy,true);
-            slot.setIncludeFontPadding(false); slot.setSingleLine(true); slot.setMinWidth(0); slot.setPadding(0,0,0,0);
-            GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),12); slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239)); slot.setBackground(slotBg); slot.setElevation(2);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,60,1);lp.setMargins(2,0,2,0);answerRow.addView(slot,lp);
+            slot.setIncludeFontPadding(true);
+            slot.setSingleLine(true);
+            slot.setGravity(Gravity.CENTER);
+            slot.setPadding(2,2,2,2);
+            GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),12);
+            slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239));
+            slot.setBackground(slotBg);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,66,1);
+            lp.setMargins(4,0,4,0);
+            answerRow.addView(slot,lp);
         }
     }
     private void renderLetters(){
-        lettersGrid.removeAllViews(); LinearLayout line=null;
+        lettersGrid.removeAllViews();
+        LinearLayout line=null;
+        int inRow=0;
         for(int i=0;i<letters.size();i++){
             final int index=i;
-            if(i%3==0){line=row();lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,82));}
+            if(inRow==0){
+                line=row();
+                lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,88));
+            }
             Button b=button(letters.get(i),selected.contains(i)?Color.rgb(213,205,232):Color.WHITE,navy);
-            b.setTextSize(25); b.setMinWidth(0); b.setMinimumWidth(0); b.setPadding(0,0,0,0); b.setEnabled(!selected.contains(i)); b.setElevation(4);
-            b.setOnClickListener(v->{if(selected.size()<target().length()){selected.add(index);renderAnswer();renderLetters();checkAnswer();}});
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,68,1); lp.setMargins(4,4,4,4); line.addView(b,lp);
+            b.setTextSize(27);
+            b.setIncludeFontPadding(true);
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setPadding(2,2,2,2);
+            b.setEnabled(!selected.contains(i));
+            b.setElevation(4);
+            b.setOnClickListener(v->{
+                if(selected.size()<target().length()){
+                    selected.add(index);
+                    renderAnswer();
+                    renderLetters();
+                    checkAnswer();
+                }
+            });
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,76,1);
+            lp.setMargins(5,5,5,5);
+            line.addView(b,lp);
+            inRow++;
+            if(inRow==3) inRow=0;
+        }
+        // Keep the last row's tiles the same width as all other rows.
+        if(line!=null && inRow>0){
+            while(inRow<3){
+                View empty=new View(this);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,76,1);
+                lp.setMargins(5,5,5,5);
+                line.addView(empty,lp);
+                inRow++;
+            }
         }
     }
     private void checkAnswer(){
