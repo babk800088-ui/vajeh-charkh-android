@@ -125,21 +125,42 @@ public class MainActivity extends Activity {
     }
     private void renderAnswer(){
         answerRow.removeAllViews();
+        answerRow.setOrientation(LinearLayout.VERTICAL);
+        answerRow.setGravity(Gravity.CENTER);
+        answerRow.setPadding(2,10,2,10);
+        answerRow.setClipChildren(false);
+        answerRow.setClipToPadding(false);
+
         int count=target().length();
-        for(int i=0;i<count;i++){
-            int fontSize=count>=8?19:(count>=7?21:24);
-            TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"·",fontSize,navy,true);
-            slot.setIncludeFontPadding(true);
-            slot.setMaxLines(1);
-            slot.setSingleLine(true);
-            slot.setGravity(Gravity.CENTER);
-            slot.setPadding(2,2,2,2);
-            GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),12);
-            slotBg.setStroke(2,i<selected.size()?purple:Color.rgb(222,215,239));
-            slot.setBackground(slotBg);
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,72,1);
-            lp.setMargins(5,2,5,2);
-            answerRow.addView(slot,lp);
+        int perRow=6;
+        int tileWidth=(int)(44*getResources().getDisplayMetrics().density);
+        int tileHeight=(int)(58*getResources().getDisplayMetrics().density);
+        int gap=(int)(4*getResources().getDisplayMetrics().density);
+
+        for(int base=0;base<count;base+=perRow){
+            LinearLayout answerLine=row();
+            answerLine.setGravity(Gravity.CENTER);
+            answerLine.setClipChildren(false);
+            answerLine.setClipToPadding(false);
+            LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,tileHeight+gap*2);
+            answerRow.addView(answerLine,rowParams);
+
+            int last=Math.min(count,base+perRow);
+            for(int i=base;i<last;i++){
+                TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"",22,navy,true);
+                slot.setIncludeFontPadding(false);
+                slot.setMaxLines(1);
+                slot.setSingleLine(true);
+                slot.setGravity(Gravity.CENTER);
+                slot.setPadding(0,0,0,0);
+                GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),10);
+                slotBg.setStroke((int)(2*getResources().getDisplayMetrics().density),
+                    i<selected.size()?purple:Color.rgb(190,178,220));
+                slot.setBackground(slotBg);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(tileWidth,tileHeight);
+                lp.setMargins(gap/2,gap/2,gap/2,gap/2);
+                answerLine.addView(slot,lp);
+            }
         }
     }
     private void renderLetters(){
