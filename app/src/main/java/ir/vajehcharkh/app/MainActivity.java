@@ -70,48 +70,98 @@ public class MainActivity extends Activity {
     }
     private void showGame(){
         ScrollView scroll=new ScrollView(this);
-        scroll.setFillViewport(true);
-        GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(35,28,83),Color.rgb(91,64,160),Color.rgb(238,232,255)}); scroll.setBackground(backdrop);
-        root=column(); root.setPadding(12,14,12,14); root.setGravity(Gravity.CENTER_HORIZONTAL); root.setMinimumHeight(getResources().getDisplayMetrics().heightPixels);
-        scroll.addView(root,new ScrollView.LayoutParams(-1,-1)); setContentView(scroll);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(35,28,83),Color.rgb(91,64,160),Color.rgb(238,232,255)});
+        scroll.setBackground(backdrop);
 
-        LinearLayout top=row(); top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=text("واژه‌چرخ",32,Color.WHITE,true); title.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        top.addView(title,new LinearLayout.LayoutParams(0,68,1));
-        coinText=text("✦  "+coins+" سکه",17,Color.WHITE,true); coinText.setBackground(shape(Color.rgb(255,166,55),26)); coinText.setPadding(18,10,18,10);
-        top.addView(coinText); root.addView(top,new LinearLayout.LayoutParams(-1,72));
-        root.addView(text("بچرخون، پیدا کن، برنده شو!",17,Color.WHITE,true),new LinearLayout.LayoutParams(-1,46));
+        root=column();
+        root.setPadding(12,10,12,14);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setClipChildren(false);
+        root.setClipToPadding(false);
+        scroll.addView(root,new ScrollView.LayoutParams(-1,-2));
+        setContentView(scroll);
 
-        View upperSpace=new View(this); root.addView(upperSpace,new LinearLayout.LayoutParams(1,0,1));
-        LinearLayout card=column(); card.setPadding(12,20,12,20); GradientDrawable cardBg=shape(Color.WHITE,32); cardBg.setStroke(2,Color.rgb(225,216,255)); card.setBackground(cardBg); card.setElevation(14);
-        levelText=text("✦  مرحله  "+(level+1)+"  ✦",22,purple,true); card.addView(levelText,new LinearLayout.LayoutParams(-1,48));
-        progressText=text("پیشرفت  "+Math.min(level,puzzles.length)+" از "+puzzles.length,14,Color.GRAY,false); card.addView(progressText,new LinearLayout.LayoutParams(-1,34));
-        clueText=text("",23,navy,true); clueText.setPadding(14,22,14,22); GradientDrawable clueBg=shape(Color.rgb(246,242,255),24); clueBg.setStroke(2,Color.rgb(231,222,255)); clueText.setBackground(clueBg);
-        card.addView(clueText,new LinearLayout.LayoutParams(-1,126));
-        LinearLayout.LayoutParams alp=new LinearLayout.LayoutParams(-1,42); alp.topMargin=12;
-        card.addView(text("پاسخ را با انتخاب حروف کامل کن",15,Color.rgb(105,96,132),true),alp);
-        answerRow=row();
+        LinearLayout top=row();
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=text("واژه‌چرخ",29,Color.WHITE,true);
+        title.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        title.setPadding(8,4,8,4);
+        top.addView(title,new LinearLayout.LayoutParams(0,58,1));
+        coinText=text("✦  "+coins+" سکه",16,Color.WHITE,true);
+        coinText.setBackground(shape(Color.rgb(255,166,55),26));
+        coinText.setPadding(14,8,14,8);
+        top.addView(coinText);
+        root.addView(top,new LinearLayout.LayoutParams(-1,60));
+
+        TextView subtitle=text("بچرخون، پیدا کن، برنده شو!",15,Color.WHITE,true);
+        subtitle.setPadding(4,2,4,8);
+        root.addView(subtitle,new LinearLayout.LayoutParams(-1,42));
+
+        LinearLayout card=column();
+        card.setPadding(12,14,12,14);
+        card.setClipChildren(false);
+        card.setClipToPadding(false);
+        GradientDrawable cardBg=shape(Color.WHITE,28);
+        cardBg.setStroke(2,Color.rgb(225,216,255));
+        card.setBackground(cardBg);
+        card.setElevation(10);
+
+        levelText=text("✦  مرحله  "+(level+1)+"  ✦",21,purple,true);
+        card.addView(levelText,new LinearLayout.LayoutParams(-1,52));
+        progressText=text("پیشرفت  "+Math.min(level,puzzles.length)+" از "+puzzles.length,13,Color.GRAY,false);
+        card.addView(progressText,new LinearLayout.LayoutParams(-1,34));
+
+        clueText=text("",21,navy,true);
+        clueText.setPadding(12,12,12,12);
+        clueText.setMinHeight((int)(76*getResources().getDisplayMetrics().density));
+        clueText.setBackground(shape(Color.rgb(246,242,255),20));
+        GradientDrawable clueBg=shape(Color.rgb(246,242,255),20);
+        clueBg.setStroke(1,Color.rgb(231,222,255));
+        clueText.setBackground(clueBg);
+        LinearLayout.LayoutParams clueParams=new LinearLayout.LayoutParams(-1,-2);
+        clueParams.setMargins(0,6,0,8);
+        card.addView(clueText,clueParams);
+
+        TextView answerLabel=text("پاسخ را با انتخاب حروف کامل کن",14,Color.rgb(105,96,132),true);
+        card.addView(answerLabel,new LinearLayout.LayoutParams(-1,38));
+        answerRow=column();
         answerRow.setGravity(Gravity.CENTER);
-        answerRow.setPadding(6,10,6,10);
         answerRow.setClipChildren(false);
         answerRow.setClipToPadding(false);
         card.addView(answerRow,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout.LayoutParams llp=new LinearLayout.LayoutParams(-1,42); llp.topMargin=4;
-        card.addView(text("حروف درهم‌ریخته",15,Color.rgb(105,96,132),true),llp);
+
+        TextView lettersLabel=text("حروف درهم‌ریخته",14,Color.rgb(105,96,132),true);
+        LinearLayout.LayoutParams labelParams=new LinearLayout.LayoutParams(-1,40);
+        labelParams.topMargin=4;
+        card.addView(lettersLabel,labelParams);
+
         lettersGrid=column();
-        lettersGrid.setPadding(0,8,0,4);
+        lettersGrid.setPadding(0,4,0,4);
         lettersGrid.setClipChildren(false);
         lettersGrid.setClipToPadding(false);
         card.addView(lettersGrid,new LinearLayout.LayoutParams(-1,-2));
-        root.addView(card,new LinearLayout.LayoutParams(-1,-2));
-        View lowerSpace=new View(this); root.addView(lowerSpace,new LinearLayout.LayoutParams(1,0,1));
 
-        LinearLayout actions=row(); actions.setPadding(0,12,0,0);
-        Button hint=button("✦  راهنمایی  ·  ۵ سکه",Color.rgb(255,166,55),Color.rgb(55,39,89)); actions.addView(hint,new LinearLayout.LayoutParams(0,64,1)); hint.setOnClickListener(v->useHint());
-        Button clear=button("↺  پاک کردن",Color.WHITE,navy); LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(0,64,1); cp.setMargins(10,0,0,0);
-        actions.addView(clear,cp); clear.setOnClickListener(v->{selected.clear();renderAnswer();renderLetters();});
-        root.addView(actions,new LinearLayout.LayoutParams(-1,76));
-        root.addView(text("● ذخیره خودکار   |   بازی آفلاین",12,Color.WHITE,false),new LinearLayout.LayoutParams(-1,38));
+        LinearLayout.LayoutParams cardParams=new LinearLayout.LayoutParams(-1,-2);
+        cardParams.topMargin=8;
+        root.addView(card,cardParams);
+
+        LinearLayout actions=row();
+        actions.setPadding(0,12,0,0);
+        Button hint=button("✦  راهنمایی  ·  ۵ سکه",Color.rgb(255,166,55),Color.rgb(55,39,89));
+        actions.addView(hint,new LinearLayout.LayoutParams(0,58,1));
+        hint.setOnClickListener(v->useHint());
+        Button clear=button("↺  پاک کردن",Color.WHITE,navy);
+        LinearLayout.LayoutParams clearParams=new LinearLayout.LayoutParams(0,58,1);
+        clearParams.setMargins(8,0,0,0);
+        actions.addView(clear,clearParams);
+        clear.setOnClickListener(v->{selected.clear();renderAnswer();renderLetters();});
+        root.addView(actions,new LinearLayout.LayoutParams(-1,72));
+
+        TextView footer=text("● ذخیره خودکار   |   بازی آفلاین",12,Color.WHITE,false);
+        footer.setPadding(4,6,4,6);
+        root.addView(footer,new LinearLayout.LayoutParams(-1,36));
         loadPuzzle();
     }
     private String target(){return puzzles[level%puzzles.length].word;}
