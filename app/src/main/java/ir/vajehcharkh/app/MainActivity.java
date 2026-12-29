@@ -23,17 +23,28 @@ public class MainActivity extends Activity {
     private int level, coins;
     private final ArrayList<Integer> selected=new ArrayList<>();
     private final ArrayList<String> letters=new ArrayList<>();
+    private final ArrayList<String> bonusFound=new ArrayList<>();
+    private TextView bonusText;
+    private static final String[] BONUS_WORDS={
+        "آب","او","با","به","از","در","بر","تو","ما","من","نه","نی","گل","دل","پا","سر","تن","پر","تر","رو","دو","سه","یک","ارز","راز","یار","رای","شیر","ریش","مهر","هرم","دور","رود","بار","کار","نام","نان","نور","روز","شب","ماه","مرد","زن","جان","راه","ابر","برف","یخ","نمک","قند","چای","سیب","انار","هلو","موز","خرما","گردو","بادام","پسته","پنیر","ماست","دوغ","آرد","آتش","آهن","چوب","خاک","آجر","گچ","سیم","چرخ","میز","کفش","جوراب","پیراهن","کلاه","کیف","قلم","مداد","دفتر","خط","درس","علم","فکر","عقل","هوش","وقت","سال","صبح","ظهر","عصر","دریا","کوه","دشت","شهر","خانه","اتاق","درخت","برگ","گلبرگ","ریشه","شاخه","میوه","دانه","ماهی","گربه","سگ","موش","روباه","گرگ","شتر","زنبور","مورچه","کرم","مار","خرس","فیل","ببر","پلنگ","عقاب","کلاغ","جوجه","مرغ","خروس","اردک","غاز","کمان","تیر","توپ","بازی","برد","باخت","تیم","زمین","آسمان","ستاره","سایه","باران","هوا","دود","آواز","صدا","ساز","تار","دف","نی","عود","شعر","قصه","متن","واژه","حرف","عدد","جمع","ضرب","کسر","صفر","ده","صد","هزار"
+    };
 
     private static class Puzzle {
         String word, clue;
-        Puzzle(String w,String c){word=w;clue=c;}
+        String[] alternatives;
+        Puzzle(String w,String c,String... a){word=w;clue=c;alternatives=a;}
+        boolean accepts(String answer){
+            if(word.equals(answer))return true;
+            for(String a:alternatives)if(a.equals(answer))return true;
+            return false;
+        }
     }
     private final Puzzle[] puzzles={
-        new Puzzle("باران","آبی که از ابرها می‌بارد"),
-        new Puzzle("پنجره","راه ورود نور و دیدن فضای بیرون"),
-        new Puzzle("کتاب","مجموعه‌ای از نوشته‌ها برای خواندن"),
-        new Puzzle("مدرسه","محل آموزش و یادگیری"),
-        new Puzzle("پرنده","جانوری دارای پر و بال"),
+        new Puzzle("شیر","دو واژه هم‌حروف: جانوری نیرومند یا موی صورت","ریش"),
+        new Puzzle("مهر","محبت و دوستی یا سازه‌ای هرمی‌شکل","هرم"),
+        new Puzzle("دور","فاصله زیاد یا جریان آب","رود"),
+        new Puzzle("راز","سرّ پنهان یا نام پول خارجی","ارز"),
+        new Puzzle("یار","دوست و همراه یا نظر و دیدگاه","رای"),
         new Puzzle("درخت","گیاهی چوبی با تنه و شاخه"),
         new Puzzle("دریا","پهنه گسترده آب شور"),
         new Puzzle("آسمان","فضای بالای زمین"),
@@ -610,6 +621,8 @@ public class MainActivity extends Activity {
         answerRow.setClipChildren(false);
         answerRow.setClipToPadding(false);
         card.addView(answerRow,new LinearLayout.LayoutParams(-1,-2));
+        bonusText=text("کلمات فرعی پیدا شده: ۰",12,Color.rgb(105,96,132),true);
+        card.addView(bonusText,new LinearLayout.LayoutParams(-1,dp(28)));
 
         TextView lettersLabel=text("حروف درهم‌ریخته",14,Color.rgb(105,96,132),true);
         card.addView(lettersLabel,new LinearLayout.LayoutParams(-1,dp(38)));
@@ -624,13 +637,19 @@ public class MainActivity extends Activity {
 
         LinearLayout actions=row();
         actions.setPadding(0,dp(10),0,0);
-        Button hint=button("✦  راهنمایی  ·  ۵ سکه",Color.rgb(255,166,55),Color.rgb(55,39,89));
-        actions.addView(hint,new LinearLayout.LayoutParams(0,dp(54),1));
+        Button hint=button("راهنما",Color.rgb(255,166,55),Color.rgb(55,39,89));
+        hint.setTextSize(13);
+        actions.addView(hint,new LinearLayout.LayoutParams(0,dp(52),1));
         hint.setOnClickListener(v->useHint());
-        Button clear=button("↺  پاک کردن",Color.WHITE,navy);
-        LinearLayout.LayoutParams clearParams=new LinearLayout.LayoutParams(0,dp(54),1);
-        clearParams.setMargins(dp(8),0,0,0);
-        actions.addView(clear,clearParams);
+        Button bonus=button("ثبت کلمه فرعی",Color.rgb(222,246,231),Color.rgb(30,105,66));
+        bonus.setTextSize(12);
+        LinearLayout.LayoutParams bonusParams=new LinearLayout.LayoutParams(0,dp(52),1);
+        bonusParams.setMargins(dp(5),0,dp(5),0);
+        actions.addView(bonus,bonusParams);
+        bonus.setOnClickListener(v->submitBonus());
+        Button clear=button("پاک کردن",Color.WHITE,navy);
+        clear.setTextSize(13);
+        actions.addView(clear,new LinearLayout.LayoutParams(0,dp(52),1));
         clear.setOnClickListener(v->{selected.clear();renderAnswer();renderLetters();});
         root.addView(actions,new LinearLayout.LayoutParams(-1,dp(66)));
         root.addView(text("● ذخیره خودکار   |   بازی آفلاین",12,Color.WHITE,false),
@@ -639,7 +658,11 @@ public class MainActivity extends Activity {
     }
     private String target(){return puzzles[level%puzzles.length].word;}
     private void loadPuzzle(){
-        selected.clear();letters.clear();Puzzle p=puzzles[level%puzzles.length];clueText.setText(p.clue);
+        selected.clear();letters.clear();bonusFound.clear();
+        String savedBonus=getPreferences(0).getString("bonus_"+level,"");
+        if(!savedBonus.isEmpty())for(String w:savedBonus.split(","))if(!w.isEmpty())bonusFound.add(w);
+        Puzzle p=puzzles[level%puzzles.length];clueText.setText(p.clue);
+        if(bonusText!=null)bonusText.setText("کلمات فرعی پیدا شده: "+bonusFound.size());
         levelText.setText("مرحله "+(level+1));progressText.setText("پیشرفت: "+(level+1)+" از "+puzzles.length);
         for(int i=0;i<p.word.length();i++)letters.add(String.valueOf(p.word.charAt(i)));
         String[] extras={"ا","ر","ن","س","م","ت","ل","ب"};Random random=new Random(level*7919L+17);
@@ -719,7 +742,7 @@ public class MainActivity extends Activity {
     private void checkAnswer(){
         if(selected.size()!=target().length())return;
         StringBuilder s=new StringBuilder();for(int i:selected)s.append(letters.get(i));
-        if(s.toString().equals(target())){
+        if(puzzles[level%puzzles.length].accepts(s.toString())){
             coins+=3;getPreferences(0).edit().putInt("coins",coins).apply();
             Toast.makeText(this,"آفرین! ۳ سکه جایزه گرفتی",Toast.LENGTH_SHORT).show();
             if(level<puzzles.length-1)level++;else level=puzzles.length-1;
@@ -729,6 +752,29 @@ public class MainActivity extends Activity {
             selected.clear();renderAnswer();renderLetters();
         }
     }
+    private void submitBonus(){
+        if(selected.size()<2||selected.size()>=target().length()){
+            Toast.makeText(this,"یک کلمه کوتاه‌تر از پاسخ اصلی بساز",Toast.LENGTH_SHORT).show();return;
+        }
+        StringBuilder b=new StringBuilder();for(int i:selected)b.append(letters.get(i));
+        String word=b.toString();boolean valid=false;
+        for(String candidate:BONUS_WORDS)if(candidate.equals(word)){valid=true;break;}
+        if(!valid){
+            Toast.makeText(this,"این کلمه در فهرست کلمات فرعی نیست",Toast.LENGTH_SHORT).show();return;
+        }
+        if(bonusFound.contains(word)){
+            Toast.makeText(this,"این کلمه را قبلاً ثبت کرده‌ای",Toast.LENGTH_SHORT).show();
+        }else{
+            bonusFound.add(word);coins++;
+            getPreferences(0).edit().putInt("coins",coins)
+                .putString("bonus_"+level,android.text.TextUtils.join(",",bonusFound)).apply();
+            Toast.makeText(this,"آفرین! یک کلمه فرعی پیدا کردی؛ ۱ سکه جایزه",Toast.LENGTH_SHORT).show();
+            if(bonusText!=null)bonusText.setText("کلمات فرعی پیدا شده: "+bonusFound.size());
+            if(coinText!=null)coinText.setText("✦  "+coins+" سکه");
+        }
+        selected.clear();renderAnswer();renderLetters();
+    }
+
     private void useHint(){
         if(coins<5){Toast.makeText(this,"برای راهنمایی حداقل ۵ سکه لازم داری",Toast.LENGTH_SHORT).show();return;}
         int n=target().length();if(selected.size()>=n)return;
