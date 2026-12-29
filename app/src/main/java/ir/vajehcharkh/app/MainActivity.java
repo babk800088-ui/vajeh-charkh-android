@@ -54,29 +54,29 @@ public class MainActivity extends Activity {
             error.setBackgroundColor(Color.WHITE); setContentView(error);
         }
     }
+    private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+0.5f);}
     private GradientDrawable shape(int color,int radius){
         GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); return d;
     }
     private TextView text(String s,int size,int color,boolean bold){
         TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
-        t.setGravity(Gravity.CENTER); t.setIncludeFontPadding(true); t.setLineSpacing(3,1.0f); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
-        t.setPadding(8,8,8,8); return t;
+        t.setGravity(Gravity.CENTER); t.setIncludeFontPadding(false); t.setLineSpacing(0,1.0f); if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        t.setPadding(dp(8),dp(6),dp(8),dp(6)); return t;
     }
     private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);return l;}
     private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.HORIZONTAL);l.setGravity(Gravity.CENTER);return l;}
     private Button button(String s,int bg,int fg){
         Button b=new Button(this);b.setText(s);b.setTextColor(fg);b.setTextSize(17);b.setAllCaps(false);
-        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(true);b.setPadding(4,2,4,2);b.setMinHeight(0);b.setMinimumHeight(0);b.setBackground(shape(bg,22));return b;
+        b.setTypeface(Typeface.DEFAULT,Typeface.BOLD);b.setGravity(Gravity.CENTER);b.setIncludeFontPadding(false);b.setPadding(dp(4),dp(3),dp(4),dp(3));b.setMinHeight(0);b.setMinimumHeight(0);b.setBackground(shape(bg,dp(18)));return b;
     }
     private void showGame(){
         ScrollView scroll=new ScrollView(this);
         scroll.setFillViewport(false);
         scroll.setVerticalScrollBarEnabled(false);
-        GradientDrawable backdrop=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.rgb(35,28,83),Color.rgb(91,64,160),Color.rgb(238,232,255)});
-        scroll.setBackground(backdrop);
-
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{Color.rgb(35,28,83),Color.rgb(91,64,160),Color.rgb(238,232,255)}));
         root=column();
-        root.setPadding(12,10,12,14);
+        root.setPadding(dp(12),dp(8),dp(12),dp(12));
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setClipChildren(false);
         root.setClipToPadding(false);
@@ -85,47 +85,41 @@ public class MainActivity extends Activity {
 
         LinearLayout top=row();
         top.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=text("واژه‌چرخ",29,Color.WHITE,true);
+        TextView title=text("واژه‌چرخ",28,Color.WHITE,true);
         title.setGravity(Gravity.RIGHT|Gravity.CENTER_VERTICAL);
-        title.setPadding(8,4,8,4);
-        top.addView(title,new LinearLayout.LayoutParams(0,58,1));
+        top.addView(title,new LinearLayout.LayoutParams(0,dp(54),1));
         coinText=text("✦  "+coins+" سکه",16,Color.WHITE,true);
-        coinText.setBackground(shape(Color.rgb(255,166,55),26));
-        coinText.setPadding(14,8,14,8);
+        coinText.setBackground(shape(Color.rgb(255,166,55),dp(24)));
+        coinText.setPadding(dp(14),dp(8),dp(14),dp(8));
         top.addView(coinText);
-        root.addView(top,new LinearLayout.LayoutParams(-1,60));
-
-        TextView subtitle=text("بچرخون، پیدا کن، برنده شو!",15,Color.WHITE,true);
-        subtitle.setPadding(4,2,4,8);
-        root.addView(subtitle,new LinearLayout.LayoutParams(-1,42));
+        root.addView(top,new LinearLayout.LayoutParams(-1,dp(56)));
+        root.addView(text("بچرخون، پیدا کن، برنده شو!",15,Color.WHITE,true),
+            new LinearLayout.LayoutParams(-1,dp(40)));
 
         LinearLayout card=column();
-        card.setPadding(12,14,12,14);
+        card.setPadding(dp(12),dp(12),dp(12),dp(12));
         card.setClipChildren(false);
         card.setClipToPadding(false);
-        GradientDrawable cardBg=shape(Color.WHITE,28);
-        cardBg.setStroke(2,Color.rgb(225,216,255));
+        GradientDrawable cardBg=shape(Color.WHITE,dp(26));
+        cardBg.setStroke(dp(1),Color.rgb(225,216,255));
         card.setBackground(cardBg);
-        card.setElevation(10);
+        card.setElevation(dp(6));
 
-        levelText=text("✦  مرحله  "+(level+1)+"  ✦",21,purple,true);
-        card.addView(levelText,new LinearLayout.LayoutParams(-1,52));
+        levelText=text("✦  مرحله  "+(level+1)+"  ✦",20,purple,true);
+        card.addView(levelText,new LinearLayout.LayoutParams(-1,dp(44)));
         progressText=text("پیشرفت  "+Math.min(level,puzzles.length)+" از "+puzzles.length,13,Color.GRAY,false);
-        card.addView(progressText,new LinearLayout.LayoutParams(-1,34));
+        card.addView(progressText,new LinearLayout.LayoutParams(-1,dp(30)));
 
-        clueText=text("",21,navy,true);
-        clueText.setPadding(12,12,12,12);
-        clueText.setMinHeight((int)(76*getResources().getDisplayMetrics().density));
-        clueText.setBackground(shape(Color.rgb(246,242,255),20));
-        GradientDrawable clueBg=shape(Color.rgb(246,242,255),20);
-        clueBg.setStroke(1,Color.rgb(231,222,255));
+        clueText=text("",20,navy,true);
+        clueText.setPadding(dp(12),dp(12),dp(12),dp(12));
+        clueText.setMinHeight(dp(72));
+        GradientDrawable clueBg=shape(Color.rgb(246,242,255),dp(18));
+        clueBg.setStroke(dp(1),Color.rgb(231,222,255));
         clueText.setBackground(clueBg);
-        LinearLayout.LayoutParams clueParams=new LinearLayout.LayoutParams(-1,-2);
-        clueParams.setMargins(0,6,0,8);
-        card.addView(clueText,clueParams);
+        card.addView(clueText,new LinearLayout.LayoutParams(-1,-2));
 
         TextView answerLabel=text("پاسخ را با انتخاب حروف کامل کن",14,Color.rgb(105,96,132),true);
-        card.addView(answerLabel,new LinearLayout.LayoutParams(-1,38));
+        card.addView(answerLabel,new LinearLayout.LayoutParams(-1,dp(38)));
         answerRow=column();
         answerRow.setGravity(Gravity.CENTER);
         answerRow.setClipChildren(false);
@@ -133,35 +127,29 @@ public class MainActivity extends Activity {
         card.addView(answerRow,new LinearLayout.LayoutParams(-1,-2));
 
         TextView lettersLabel=text("حروف درهم‌ریخته",14,Color.rgb(105,96,132),true);
-        LinearLayout.LayoutParams labelParams=new LinearLayout.LayoutParams(-1,40);
-        labelParams.topMargin=4;
-        card.addView(lettersLabel,labelParams);
-
+        card.addView(lettersLabel,new LinearLayout.LayoutParams(-1,dp(38)));
         lettersGrid=column();
-        lettersGrid.setPadding(0,4,0,4);
         lettersGrid.setClipChildren(false);
         lettersGrid.setClipToPadding(false);
         card.addView(lettersGrid,new LinearLayout.LayoutParams(-1,-2));
 
         LinearLayout.LayoutParams cardParams=new LinearLayout.LayoutParams(-1,-2);
-        cardParams.topMargin=8;
+        cardParams.topMargin=dp(8);
         root.addView(card,cardParams);
 
         LinearLayout actions=row();
-        actions.setPadding(0,12,0,0);
+        actions.setPadding(0,dp(10),0,0);
         Button hint=button("✦  راهنمایی  ·  ۵ سکه",Color.rgb(255,166,55),Color.rgb(55,39,89));
-        actions.addView(hint,new LinearLayout.LayoutParams(0,58,1));
+        actions.addView(hint,new LinearLayout.LayoutParams(0,dp(54),1));
         hint.setOnClickListener(v->useHint());
         Button clear=button("↺  پاک کردن",Color.WHITE,navy);
-        LinearLayout.LayoutParams clearParams=new LinearLayout.LayoutParams(0,58,1);
-        clearParams.setMargins(8,0,0,0);
+        LinearLayout.LayoutParams clearParams=new LinearLayout.LayoutParams(0,dp(54),1);
+        clearParams.setMargins(dp(8),0,0,0);
         actions.addView(clear,clearParams);
         clear.setOnClickListener(v->{selected.clear();renderAnswer();renderLetters();});
-        root.addView(actions,new LinearLayout.LayoutParams(-1,72));
-
-        TextView footer=text("● ذخیره خودکار   |   بازی آفلاین",12,Color.WHITE,false);
-        footer.setPadding(4,6,4,6);
-        root.addView(footer,new LinearLayout.LayoutParams(-1,36));
+        root.addView(actions,new LinearLayout.LayoutParams(-1,dp(66)));
+        root.addView(text("● ذخیره خودکار   |   بازی آفلاین",12,Color.WHITE,false),
+            new LinearLayout.LayoutParams(-1,dp(34)));
         loadPuzzle();
     }
     private String target(){return puzzles[level%puzzles.length].word;}
@@ -177,38 +165,26 @@ public class MainActivity extends Activity {
         answerRow.removeAllViews();
         answerRow.setOrientation(LinearLayout.VERTICAL);
         answerRow.setGravity(Gravity.CENTER);
-        answerRow.setPadding(2,10,2,10);
-        answerRow.setClipChildren(false);
-        answerRow.setClipToPadding(false);
-
+        answerRow.setPadding(0,dp(6),0,dp(6));
         int count=target().length();
         int perRow=6;
-        int tileWidth=(int)(44*getResources().getDisplayMetrics().density);
-        int tileHeight=(int)(58*getResources().getDisplayMetrics().density);
-        int gap=(int)(4*getResources().getDisplayMetrics().density);
-
+        int tileWidth=dp(46), tileHeight=dp(58), gap=dp(5);
         for(int base=0;base<count;base+=perRow){
             LinearLayout answerLine=row();
             answerLine.setGravity(Gravity.CENTER);
-            answerLine.setClipChildren(false);
-            answerLine.setClipToPadding(false);
-            LinearLayout.LayoutParams rowParams=new LinearLayout.LayoutParams(-1,tileHeight+gap*2);
-            answerRow.addView(answerLine,rowParams);
-
+            answerRow.addView(answerLine,new LinearLayout.LayoutParams(-1,tileHeight+gap));
             int last=Math.min(count,base+perRow);
             for(int i=base;i<last;i++){
-                TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"",22,navy,true);
+                TextView slot=text(i<selected.size()?letters.get(selected.get(i)):"",23,navy,true);
                 slot.setIncludeFontPadding(false);
-                slot.setMaxLines(1);
                 slot.setSingleLine(true);
                 slot.setGravity(Gravity.CENTER);
                 slot.setPadding(0,0,0,0);
-                GradientDrawable slotBg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),10);
-                slotBg.setStroke((int)(2*getResources().getDisplayMetrics().density),
-                    i<selected.size()?purple:Color.rgb(190,178,220));
-                slot.setBackground(slotBg);
+                GradientDrawable bg=shape(i<selected.size()?Color.rgb(224,215,255):Color.rgb(248,246,255),dp(9));
+                bg.setStroke(dp(2),i<selected.size()?purple:Color.rgb(190,178,220));
+                slot.setBackground(bg);
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(tileWidth,tileHeight);
-                lp.setMargins(gap/2,gap/2,gap/2,gap/2);
+                lp.setMargins(gap/2,0,gap/2,0);
                 answerLine.addView(slot,lp);
             }
         }
@@ -221,19 +197,17 @@ public class MainActivity extends Activity {
             final int index=i;
             if(inRow==0){
                 line=row();
-                line.setClipChildren(false);
-                line.setClipToPadding(false);
-                lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,94));
+                lettersGrid.addView(line,new LinearLayout.LayoutParams(-1,dp(72)));
             }
-            Button b=button(letters.get(i),selected.contains(i)?Color.rgb(213,205,232):Color.WHITE,navy);
-            b.setTextSize(29);
-            b.setIncludeFontPadding(true);
-            b.setMinWidth(0);
-            b.setMinimumWidth(0);
-            b.setPadding(2,2,2,2);
-            b.setEnabled(!selected.contains(i));
-            b.setElevation(4);
-            b.setOnClickListener(v->{
+            Button tile=button(letters.get(i),selected.contains(i)?Color.rgb(213,205,232):Color.WHITE,navy);
+            tile.setTextSize(27);
+            tile.setIncludeFontPadding(false);
+            tile.setMinWidth(0);
+            tile.setMinimumWidth(0);
+            tile.setPadding(dp(2),dp(2),dp(2),dp(2));
+            tile.setEnabled(!selected.contains(i));
+            tile.setElevation(dp(2));
+            tile.setOnClickListener(v->{
                 if(selected.size()<target().length()){
                     selected.add(index);
                     renderAnswer();
@@ -241,19 +215,18 @@ public class MainActivity extends Activity {
                     checkAnswer();
                 }
             });
-            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,80,1);
-            lp.setMargins(6,5,6,5);
-            line.addView(b,lp);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(62),1);
+            lp.setMargins(dp(4),dp(4),dp(4),dp(4));
+            line.addView(tile,lp);
             inRow++;
-            if(inRow==3) inRow=0;
+            if(inRow==3)inRow=0;
         }
-        // Keep the last row's tiles the same width as all other rows.
-        if(line!=null && inRow>0){
+        if(line!=null&&inRow>0){
             while(inRow<3){
-                View empty=new View(this);
-                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,80,1);
-                lp.setMargins(6,5,6,5);
-                line.addView(empty,lp);
+                View blank=new View(this);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,dp(62),1);
+                lp.setMargins(dp(4),dp(4),dp(4),dp(4));
+                line.addView(blank,lp);
                 inRow++;
             }
         }
